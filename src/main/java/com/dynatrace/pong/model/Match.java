@@ -2,6 +2,8 @@ package com.dynatrace.pong.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -27,6 +29,12 @@ public class Match {
     @Column(nullable = false)
     private Integer playerTwoScore = 0;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private MatchStatus status = MatchStatus.IN_PROGRESS;
+
+    private Long winnerId;
+
     public Match() {
     }
 
@@ -35,6 +43,8 @@ public class Match {
         this.playerTwoId = playerTwoId;
         this.playerOneScore = 0;
         this.playerTwoScore = 0;
+        this.status = MatchStatus.IN_PROGRESS;
+        this.winnerId = null;
     }
 
     public Long getId() {
@@ -71,5 +81,21 @@ public class Match {
 
     public void setPlayerTwoScore(Integer playerTwoScore) {
         this.playerTwoScore = playerTwoScore;
+    }
+
+    public MatchStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(MatchStatus status) {
+        this.status = status;
+    }
+    
+    public Long getWinnerId() {
+        return winnerId;
+    }
+
+    public void setWinnerId(Long winnerId) {
+        this.winnerId = winnerId;
     }
 }

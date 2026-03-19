@@ -9,6 +9,7 @@ import com.dynatrace.pong.repository.MatchRepository;
 import com.dynatrace.pong.repository.PlayerRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.dynatrace.pong.model.MatchStatus;
 
 @Service
 @Transactional
@@ -16,6 +17,7 @@ public class MatchService {
     
     private final MatchRepository matchRepository;
     private final PlayerRepository playerRepository;
+    private static final int WINNING_SCORE = 11;
 
     public MatchService(MatchRepository matchRepository, PlayerRepository playerRepository) {
         this.matchRepository = matchRepository;
@@ -42,6 +44,10 @@ public class MatchService {
         Match match = matchRepository.findById(matchId)
                 .orElseThrow(() -> new MatchNotFoundException(matchId));
 
+        if (match.getStatus() == MatchStatus.FINISHED) {
+            throw new IllegalArgumentException("Match is already finished");
+        }
+
         if (playerId.equals(match.getPlayerOneId())) {
             match.setPlayerOneScore(match.getPlayerOneScore() + 1);
         } else if (playerId.equals(match.getPlayerTwoId())) {
@@ -51,6 +57,7 @@ public class MatchService {
         }
 
         Match saved = matchRepository.save(match);
+        decideWinnerIfNeeded(match);
         return toResponse(saved);
     }
 
@@ -67,7 +74,24 @@ public class MatchService {
                 match.getPlayerOneId(),
                 match.getPlayerTwoId(),
                 match.getPlayerOneScore(),
-                match.getPlayerTwoScore()
+                match.getPlayerTwoScore(),
+                match.getStatus(),
+                match.getWinnerId()
         );
+    }
+
+    private void decideWinnerIfNeeded(Match match) {
+        int p1 = match.getPlayerOneScore();
+        int p2 = match.getPlayerTwoScore();
+
+        if (p1 >= WINNING_SCORE || p2 >= WINNING_SCORE) {
+            if (p1 > p2) {
+                match.setWinnerId(match.getPlayerOneId());
+                match.setStatus(MatchStatus.FINISHED);
+            } else if (p2 > p1) {
+                match.setWinnerId(match.getPlayerTwoId());
+                match.setStatus(MatchStatus.FINISHED);
+            }
+        }
     }
 }

@@ -1,5 +1,7 @@
 package com.dynatrace.pong.dto;
 
+import com.dynatrace.pong.model.MatchStatus;
+
 public class MatchScoreResponse {
     
     private long matchId;
@@ -7,7 +9,9 @@ public class MatchScoreResponse {
     private long playerTwoId;
     private int playerOneScore;
     private int playerTwoScore;
-    
+    private MatchStatus status;
+    private Long winnerId;
+
     public MatchScoreResponse() {
 
     }
@@ -17,13 +21,17 @@ public class MatchScoreResponse {
         long playerOneId,
         long playerTwoId,
         int playerOneScore,
-        int playerTwoScore
+        int playerTwoScore,
+        MatchStatus status,
+        Long winnerId
     ) {
         this.matchId = matchId;
         this.playerOneId = playerOneId;
         this.playerTwoId = playerTwoId;
         this.playerOneScore = playerOneScore;
         this.playerTwoScore = playerTwoScore;
+        this.status = status;
+        this.winnerId = winnerId;
     }
 
     public Long getMatchId() {
@@ -44,5 +52,13 @@ public class MatchScoreResponse {
 
     public Integer getPlayerTwoScore() {
         return playerTwoScore;
+    }
+
+    public MatchStatus getStatus() {
+        return status;
+    }
+
+    public Long getWinnerId() {
+        return winnerId;
     }
 }
